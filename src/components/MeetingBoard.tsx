@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createShapeId, getSnapshot, toRichText, Tldraw, type Editor, type TLEditorSnapshot } from 'tldraw'
 import type { Analysis, BoardCard, DiagramKind } from '@/types/meeting'
 
@@ -30,6 +30,8 @@ function position(card: BoardCard, index: number, kind: DiagramKind, cards: Boar
 }
 
 export function MeetingBoard({ analysis, snapshot, protectedIds, deletedIds, onChange, dark }: Props) {
+  // MeetingStudio remounts the board for each meeting. Saved edits must not reinitialize its editor.
+  const [initialSnapshot] = useState(() => snapshot ? snapshot as TLEditorSnapshot : undefined)
   const editorRef = useRef<Editor | null>(null)
   const applying = useRef(false)
   const protectedRef = useRef(new Set(protectedIds))
@@ -37,11 +39,9 @@ export function MeetingBoard({ analysis, snapshot, protectedIds, deletedIds, onC
   const callback = useRef(onChange)
   useEffect(() => { callback.current = onChange }, [onChange])
   const lastLayout = useRef<DiagramKind | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const persist = useCallback((editor: Editor) => {
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => callback.current(getSnapshot(editor.store), [...protectedRef.current], [...deletedRef.current]), 300)
+    callback.current(getSnapshot(editor.store), [...protectedRef.current], [...deletedRef.current])
   }, [])
 
   const sync = useCallback((editor: Editor, next: Analysis | null) => {
@@ -98,7 +98,7 @@ export function MeetingBoard({ analysis, snapshot, protectedIds, deletedIds, onC
   return (
     <div className="relative h-full w-full overflow-hidden rounded-xl border stroke" style={{ minHeight: 350 }}>
       <Tldraw
-        snapshot={snapshot ? snapshot as TLEditorSnapshot : undefined}
+        snapshot={initialSnapshot}
         locale="ja"
         colorScheme={dark ? 'dark' : 'light'}
         licenseKey={process.env.NEXT_PUBLIC_TLDRAW_LICENSE_KEY || undefined}
@@ -122,7 +122,6 @@ export function MeetingBoard({ analysis, snapshot, protectedIds, deletedIds, onC
           }, { scope: 'document' })
           sync(editor, analysis)
           return () => {
-            if (timer.current) clearTimeout(timer.current)
             unlisten()
             editorRef.current = null
           }
