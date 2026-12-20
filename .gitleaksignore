@@ -1,0 +1,2 @@
+# False positive: .env.example placeholder, no value
+d18ea44da0de6de04d51cd662d09727c755225fc:.env.example:generic-api-key:1
