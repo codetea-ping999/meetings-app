@@ -52,16 +52,10 @@ export function MeetingStudio() {
   const transcriptEnd = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      try {
-        await useMeetings.getState().load()
-        if (!cancelled && useMeetings.getState().meetings.length === 0) useMeetings.getState().newMeeting()
-      } catch (err) { console.error('Failed to load saved meetings', err) }
-    })()
+    void useMeetings.getState().load()
     const saved = localStorage.getItem('meetings-app:theme')
     const frame = requestAnimationFrame(() => { if (saved === 'dark') setDark(true) })
-    return () => { cancelled = true; cancelAnimationFrame(frame) }
+    return () => cancelAnimationFrame(frame)
   }, [])
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -160,7 +154,27 @@ export function MeetingStudio() {
     else downloadFile(filename, JSON.stringify(meeting, null, 2), 'application/json;charset=utf-8')
   }
 
-  if (!state.ready || !meeting) return <div className="flex min-h-screen items-center justify-center gap-2 text-sm muted"><LoaderCircle className="animate-spin" size={20}/> 会議ワークスペースを準備しています</div>
+  const saveError = state.saveError && (
+    <div className="flex flex-wrap items-center gap-2 text-xs text-amber-700 dark:text-amber-300">
+      <p role="alert">会議の変更を保存できませんでした。</p>
+      <button className="pill" onClick={state.retrySave}>保存を再試行</button>
+    </div>
+  )
+
+  if (state.loadError) return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-sm">
+      <p role="alert">会議履歴を読み込めませんでした。</p>
+      <button className="pill" onClick={() => void state.load()}>再読み込み</button>
+    </div>
+  )
+  if (!state.ready) return <div className="flex min-h-screen items-center justify-center gap-2 text-sm muted"><LoaderCircle className="animate-spin" size={20}/> 会議ワークスペースを準備しています</div>
+  if (!meeting) return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+      <p className="muted text-sm">会議履歴はありません。</p>
+      <button className="pill" onClick={beginNew}><Plus size={15}/> 新しい会議</button>
+      {saveError}
+    </div>
+  )
 
   return (
     <div className="flex h-dvh min-h-[560px] flex-col overflow-hidden">
@@ -171,7 +185,7 @@ export function MeetingStudio() {
           <div className="min-w-0"><div className="truncate text-sm font-bold tracking-tight">Meetings <span className="text-indigo-500">Studio</span></div><div className="muted hidden text-[10px] sm:block">AI meeting workspace</div></div>
         </div>
         <div className="flex items-center gap-2">
-          <span className="muted hidden items-center gap-1.5 text-xs md:flex"><ShieldCheck size={14}/> ローカル保存</span>
+          {!state.saveError && <span className="muted hidden items-center gap-1.5 text-xs md:flex"><ShieldCheck size={14}/> {state.saving ? '保存中' : 'ローカル保存済み'}</span>}
           <button className="pill lg:hidden" onClick={() => setMobilePanel(true)}><FileText size={15}/> 議事録</button>
           <button className="pill !p-2" onClick={() => setDark(v => !v)} aria-label="ダークモード切替">{dark ? <Sun size={17}/> : <Moon size={17}/>}</button>
           <button className="pill" onClick={beginNew} disabled={live}><Plus size={15}/> <span className="hidden sm:inline">新しい会議</span></button>
@@ -219,11 +233,10 @@ export function MeetingStudio() {
           <div className="relative min-h-0 flex-1">
             <MeetingBoard key={meeting.id} analysis={meeting.analysis} snapshot={meeting.boardSnapshot}
               protectedIds={meeting.protectedShapeIds} deletedIds={meeting.deletedShapeIds} dark={dark}
-              onChange={(snapshot, protectedIds, deletedIds) => {
-                if (useMeetings.getState().activeId === meeting.id) useMeetings.getState().setBoard(snapshot, protectedIds, deletedIds)
-              }}/>
+              onChange={(snapshot, protectedIds, deletedIds) => state.setBoard(meeting.id, snapshot, protectedIds, deletedIds)}/>
           </div>
           <div className="surface stroke shrink-0 rounded-2xl border p-3 shadow-sm">
+            {saveError}
             {transcription.interim && <div className="mb-2 rounded-lg bg-indigo-50 px-3 py-2 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">認識中: {transcription.interim}</div>}
             {(transcription.error || transcription.info || aiError) && (
               <div className="mb-2 space-y-1 text-xs text-amber-700 dark:text-amber-300">
