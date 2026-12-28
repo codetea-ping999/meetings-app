@@ -1,19 +1,48 @@
-# Meetings Studio — AI会議ワークスペース
+# Meetings Studio
 
-**Next.js × Claude Messages API × OpenAI Realtime STT × tldraw** によるローカルファーストの会議整理MVPです。AnthropicのClaude Meetings公式機能やAPIを利用・再実装したものではなく、独立したプロジェクトです。
+Turn a conversation into a board you can edit and minutes you can export.<br>
+発言を付箋で整理し、会議の記録を Markdown や JSON で持ち出せます。
 
-## 起動
+![Fictional workshop — transcript, editable notes and draft minutes](meeting-flow.svg)
 
-**必要なもの**: Node.js 20.9以上、npm、Anthropic APIキー、OpenAI APIキー、Chrome/EdgeなどWebRTCを利用できるブラウザ。
+*Original illustration with fictional dialogue / 架空の会話を使った説明図です。*
 
-```bash
+## Try it without keys / キーなしで試す
+
+Use Node.js 20.9+ and npm in the repository root. Open [localhost:3000](http://localhost:3000).<br>
+Node.js 20.9 以上と npm を用意し、リポジトリ直下で実行して上のリンクを開きます。
+
+```sh
 npm ci
-cp .env.example .env.local
-# .env.local を編集して ANTHROPIC_API_KEY / OPENAI_API_KEY を設定
 npm run dev
 ```
 
-`http://localhost:3000` を開いて、録音同意を確認してから開始してください。**キーを設定しなくても**、発言の手入力・サンプル読み込み・ホワイトボードの手動編集・保存・エクスポートを試せます。APIを利用する処理は対応するキーが必要です。
+1. **新しい会議** — Start a meeting and choose **サンプル会話を追加して試す** or type a line. 新規会議にサンプルか手入力で発言を追加します。
+2. **Board** — Add and edit a note by hand. 手動で付箋を作り、文章や位置を調整します。
+3. **ローカル保存済み** — Check the save indicator and export Markdown or JSON. 保存表示を確認し、必要に応じて書き出します。
+
+## What leaves the browser / 保存先と送信先
+
+- **IndexedDB** — Meetings and board edits are saved in this browser. Clearing site data can erase them. 会議とボードはブラウザ内に保存され、サイトデータの消去で失われます。
+- **Claude** — Generating notes and minutes requires an Anthropic key. Analysis sends transcript text, prior analysis and instructions. Board edits do not regenerate minutes. 付箋と議事録の生成には Anthropic のキーが必要です。発言・前回の解析結果・指示を送信します。付箋の手動編集は議事録に自動反映されません。
+- **OpenAI** — Live transcription requires an OpenAI key and sends audio. The app does not retain a recording. 音声認識には OpenAI のキーが必要で、音声を外部送信します。アプリは録音ファイルを保存しません。
+
+**Get everyone’s consent before external processing.** The recording dialog covers recording. Manual AI requests can run separately. For manual use, skip recording, AI controls and **会議終了**, which requests analysis when a transcript exists.<br>
+**外部送信の前に全員の同意を得てください。** 録音の同意画面を経ずに手動で解析を依頼できます。手動利用では録音・AI 操作に加え、発言があると最終解析を依頼する「会議終了」も避けてください。
+
+Live capture, sharing and provider responses were not tested for this guide. 今回は録音・画面共有・外部 API の応答は未確認です。
+
+## Optional AI setup / AI を使う場合
+
+録音には WebRTC 対応ブラウザを使います。利用する機能のキーだけをサーバー側に設定します。
+
+```sh
+cp .env.example .env.local
+# Set ANTHROPIC_API_KEY and/or OPENAI_API_KEY locally, then restart
+npm run dev
+```
+
+**Next.js × Claude Messages API × OpenAI Realtime STT × tldraw** によるローカルファーストの会議整理MVPです。AnthropicのClaude Meetings公式機能やAPIを利用・再実装したものではなく、独立したプロジェクトです。
 
 ## MVP機能
 
