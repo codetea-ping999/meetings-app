@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="360" viewBox="0 0 1080 360" font-family="Arial, sans-serif"><title>Meetings Studio · fictional workflow</title><rect width="1080" height="360" fill="#f5f2ea"/>
+<text x="40" y="59" fill="#21294b" font-size="41" font-weight="700">Workshop notes</text>
+<text x="779" y="53" fill="#5149bf" font-size="20" font-weight="700">BOARD   /   SESSION 04</text>
+<text x="40" y="111" fill="#5149bf" font-size="20" font-weight="700">01   TRANSCRIPT</text>
+<text x="315" y="113" fill="#5149bf" font-size="32" font-weight="700">→</text>
+<text x="387" y="111" fill="#5149bf" font-size="20" font-weight="700">02   EDITABLE NOTES</text>
+<text x="662" y="113" fill="#5149bf" font-size="32" font-weight="700">→</text>
+<text x="734" y="111" fill="#5149bf" font-size="20" font-weight="700">03   AI MINUTES</text>
+<rect x="40" y="132" width="304" height="193" rx="10" fill="#fff"/>
+<text x="61" y="173" fill="#5149bf" font-size="20" font-weight="700">10:24</text>
+<text x="61" y="222" fill="#21294b" font-size="28" font-weight="700">“Let’s test the</text>
+<text x="61" y="260" fill="#21294b" font-size="28" font-weight="700">map on Friday.”</text>
+<g transform="rotate(-3 520 178)">
+<rect x="390" y="136" width="265" height="87" rx="3" fill="#ffe08d"/>
+<text x="406" y="165" fill="#21294b" font-size="18" font-weight="700">Decision</text>
+<text x="406" y="200" fill="#21294b" font-size="26" font-weight="700">Test the map</text>
+</g>
+<g transform="rotate(3 547 272)">
+<rect x="417" y="230" width="265" height="87" rx="3" fill="#aecfc9"/>
+<text x="433" y="259" fill="#21294b" font-size="18" font-weight="700">Action</text>
+<text x="433" y="294" fill="#21294b" font-size="26" font-weight="700">Book Friday</text>
+</g>
+<rect x="734" y="132" width="304" height="193" rx="10" fill="#5149bf"/>
+<text x="756" y="176" fill="#e2e1ff" font-size="19" font-weight="700">DRAFT</text>
+<text x="756" y="222" fill="white" font-size="27" font-weight="700">Map test agreed.</text>
+<text x="756" y="262" fill="white" font-size="24" font-weight="400">Next: reserve a</text>
+<text x="756" y="294" fill="white" font-size="24" font-weight="400">slot for Friday.</text>
+</svg>
